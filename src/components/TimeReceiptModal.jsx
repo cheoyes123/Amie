@@ -7,6 +7,7 @@ import {
   toDateKey,
 } from '../utils/dateUtils';
 import { exportReceiptAsPng } from '../utils/receiptCanvas';
+import TimeBuddySvg, { getBuddyStage } from './TimeBuddySvg';
 
 const POETIC_QUOTES = [
   '서두르지 않아도, 나만의 리듬으로 채운 하루는 충분히 빛납니다.',
@@ -16,7 +17,6 @@ const POETIC_QUOTES = [
 ];
 
 function SawtoothEdge({ position = 'top' }) {
-  // Crisp vector sawtooth thermal paper edge with zero subpixel seams
   const count = 30;
   const w = 360;
   const h = 10;
@@ -65,6 +65,15 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
 
     const totalMinutes = completedEvents.reduce((acc, ev) => acc + ev.duration, 0);
 
+    const completionRate =
+      todayEvents.length > 0
+        ? Math.round((completedEvents.length / todayEvents.length) * 100)
+        : 0;
+    const buddyStage = getBuddyStage(completionRate);
+    const buddyPrimaryColor = completedEvents[0]?.color || 'blue';
+    const buddySecondaryColor =
+      completedEvents[1]?.color || completedEvents[0]?.color || 'peach';
+
     // Energy balance based on completed minutes
     let highMinutes = 0;
     let lightMinutes = 0;
@@ -80,9 +89,11 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       totalMinutes > 0 ? Math.round((highMinutes / totalMinutes) * 100) : 0;
     const lightPercent = totalMinutes > 0 ? 100 - highPercent : 0;
 
-    // Vibe Classification Badge
+    // Stamp Badge
     let vibeBadge = 'BALANCED FLOW';
-    if (totalMinutes === 0) {
+    if (completionRate === 100 && todayEvents.length > 0) {
+      vibeBadge = 'ALL CLEAR · PERFECT RHYTHM';
+    } else if (totalMinutes === 0) {
       vibeBadge = 'QUIET CANVAS';
     } else if (highPercent >= 62) {
       vibeBadge = 'DEEP CREATOR';
@@ -90,17 +101,8 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       vibeBadge = 'GENTLE RECHARGE';
     }
 
-    // Group by category + color for proportional spectrum barcode & Aura stamp
+    // Group by category + color for proportional spectrum barcode
     const categoryMap = {};
-    const colorWeights = {};
-    const sourceForColors =
-      completedEvents.length > 0 ? completedEvents : todayEvents;
-
-    sourceForColors.forEach((ev) => {
-      const col = ev.color || 'blue';
-      colorWeights[col] = (colorWeights[col] || 0) + ev.duration;
-    });
-
     completedEvents.forEach((ev) => {
       const cat = ev.category || '일반';
       if (!categoryMap[cat]) {
@@ -117,16 +119,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       (a, b) => b.minutes - a.minutes
     );
 
-    const topColors = Object.entries(colorWeights)
-      .sort((a, b) => b[1] - a[1])
-      .map(([c]) => PASTEL_COLORS[c]?.accent || '#FB923C');
-
-    const auraColors = [
-      topColors[0] || PASTEL_COLORS.peach.accent,
-      topColors[1] || PASTEL_COLORS.lavender.accent,
-    ];
-
-    // Spectrum segments strictly proportional to completed duration
     const spectrumSegments =
       categories.length > 0 && totalMinutes > 0
         ? categories.map((cat) => {
@@ -136,7 +128,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
               ratio: (cat.minutes / totalMinutes) * 100,
               accent: p.accent,
               soft: p.border,
-              bg: p.bg,
             };
           })
         : [
@@ -145,14 +136,12 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
               ratio: 50,
               accent: '#D6D3CD',
               soft: '#E7E5E4',
-              bg: '#F5F5F4',
             },
             {
               category: '여유',
               ratio: 50,
-              accent: '#A7F3D0',
-              soft: '#D1FAE5',
-              bg: '#ECFDF5',
+              accent: '#BBF7D0',
+              soft: '#DCFCE7',
             },
           ];
 
@@ -161,16 +150,18 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       completedEvents,
       carriedEvents,
       totalMinutes,
+      completionRate,
+      buddyStage,
+      buddyPrimaryColor,
+      buddySecondaryColor,
       highPercent,
       lightPercent,
       vibeBadge,
-      auraColors,
       categories,
       spectrumSegments,
     };
   }, [events, todayKey]);
 
-  // Determine most-played ambient soundtrack credit
   const soundtrackCredit = useMemo(() => {
     const map = ambientStats?.secondsByTrack || {};
     let bestId = null;
@@ -207,8 +198,9 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
   const handleCopyReceipt = async () => {
     const lines = [
       `[AMIE FLOW · DAILY TIME RECEIPT]`,
-      `DATE: ${dateDisplay} ${timeDisplay} | VIBE: ${summary.vibeBadge}`,
-      `TOTAL FOCUS: ${formatDurationLabel(summary.totalMinutes)} (${summary.completedEvents.length} completed, ${summary.carriedEvents.length} carried)`,
+      `DATE: ${dateDisplay} ${timeDisplay} | ${summary.vibeBadge}`,
+      `TIME BUDDY: LV.${summary.buddyStage} (${summary.completionRate}%)`,
+      `TOTAL FOCUS: ${formatDurationLabel(summary.totalMinutes)}`,
       `ENERGY BALANCE: ⚡${summary.highPercent}% / 🌿${summary.lightPercent}%`,
       `SOUNDTRACK: ${soundtrackCredit}`,
       `---`,
@@ -248,7 +240,10 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
         totalMinutes: summary.totalMinutes,
         highPercent: summary.highPercent,
         lightPercent: summary.lightPercent,
-        auraColors: summary.auraColors,
+        buddyStage: summary.buddyStage,
+        buddyPrimaryColor: summary.buddyPrimaryColor,
+        buddySecondaryColor: summary.buddySecondaryColor,
+        completionRate: summary.completionRate,
         vibeBadge: summary.vibeBadge,
         soundtrackCredit,
         quote: activeQuote,
@@ -259,40 +254,49 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
     }
   };
 
+  const isAllClear =
+    summary.completionRate === 100 && summary.todayEvents.length > 0;
+
   return (
     <div
       onClick={onClose}
       className="fixed inset-0 z-50 bg-black/38 backdrop-blur-[4px] flex flex-col items-center justify-center p-4 overflow-y-auto"
     >
-      {/* Receipt Card Container with Top-Down Thermal Print Animation */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[404px] flex flex-col items-center"
+        className="w-full max-w-[406px] flex flex-col items-center"
       >
         {/* Thermal Printer Slot Accent */}
         <div className="w-[92%] h-1.5 rounded-full bg-black/35 blur-[1px] -mb-0.5 z-0" />
 
         <div className="w-full animate-receipt-print drop-shadow-[0_24px_54px_rgba(0,0,0,0.28)]">
-          {/* Top Serrated Sawtooth Edge */}
           <SawtoothEdge position="top" />
 
-          {/* Receipt Paper Body */}
           <div className="thermal-paper px-6 pt-3 pb-5 border-x border-[#EFECE5] text-[#1C1917] max-h-[73vh] overflow-y-auto minimal-scroll relative">
-            {/* Top-Right Aura Gradient Stamp & Vibe Badge */}
-            <div className="float-right ml-3 mb-2 flex flex-col items-center relative">
+            {/* Top-Right Time Buddy Character Stamp */}
+            <div className="float-right ml-3 mb-2 flex flex-col items-center">
               <div
-                style={{
-                  background: `radial-gradient(circle at 32% 30%, ${summary.auraColors[0]}, ${summary.auraColors[1]} 68%, rgba(255,253,248,0.2) 100%)`,
-                }}
-                className="w-16 h-16 rounded-full flex items-center justify-center relative shadow-inner"
+                className={`w-[78px] h-[78px] rounded-full border-2 border-dashed flex items-center justify-center relative ${
+                  isAllClear
+                    ? 'border-[#F59E0B]/70 bg-[#FEF9C3]/45'
+                    : 'border-[#78716C]/45 bg-[#F8F6F0]'
+                }`}
               >
-                <div className="w-[54px] h-[54px] rounded-full border border-dashed border-[#44403C]/45 flex items-center justify-center">
-                  <span className="font-receipt text-[8px] font-bold tracking-[0.14em] text-[#1C1917]/75">
-                    AURA
-                  </span>
-                </div>
+                <TimeBuddySvg
+                  stage={summary.buddyStage}
+                  primaryColor={summary.buddyPrimaryColor}
+                  secondaryColor={summary.buddySecondaryColor}
+                  size={66}
+                  animate={false}
+                />
               </div>
-              <span className="-mt-2.5 z-10 font-receipt text-[9px] font-bold tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-[#1C1917] text-[#FFFDF8] shadow-xs whitespace-nowrap">
+              <span
+                className={`-mt-2 z-10 font-receipt text-[8.5px] font-bold tracking-[0.09em] px-2 py-0.5 rounded-full shadow-xs whitespace-nowrap ${
+                  isAllClear
+                    ? 'bg-[#D97706] text-white'
+                    : 'bg-[#1C1917] text-[#FFFDF8]'
+                }`}
+              >
                 {summary.vibeBadge}
               </span>
             </div>
@@ -309,13 +313,13 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                 {dateDisplay} · {timeDisplay}
               </p>
               <p className="font-receipt text-[10px] text-[#A8A29E] mt-0.5">
-                SERIAL #AF-{todayKey.replace(/-/g, '')}
+                BUDDY LV.{summary.buddyStage} · {summary.completionRate}% CLEAR
               </p>
             </div>
 
             <div className="clear-both my-3.5 border-t border-dashed border-[#D6D3CD]" />
 
-            {/* Itemized Settlement Table: Completed */}
+            {/* Itemized Settlement Table */}
             <div>
               <div className="flex items-center justify-between font-receipt text-[9.5px] font-semibold tracking-wider text-[#78716C] mb-2">
                 <span>COMPLETED BLOCKS</span>
@@ -356,7 +360,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
               )}
             </div>
 
-            {/* Carried Over Incomplete Events */}
             {summary.carriedEvents.length > 0 && (
               <>
                 <div className="my-3 border-t border-dashed border-[#E7E5E4]" />
@@ -390,7 +393,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
 
             <div className="my-3.5 border-t border-dashed border-[#D6D3CD]" />
 
-            {/* TOTAL Section + Energy Balance + Soundtrack Credit */}
+            {/* TOTAL + Energy Balance + Ambient Sound Credit */}
             <div className="space-y-2.5">
               <div className="flex items-baseline justify-between">
                 <span className="font-receipt text-[11px] font-bold tracking-wider text-[#171717]">
@@ -403,7 +406,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                 </span>
               </div>
 
-              {/* Energy Balance */}
               <div>
                 <div className="flex items-center justify-between font-receipt text-[10.5px] text-[#57534E] mb-1">
                   <span>ENERGY BALANCE</span>
@@ -415,7 +417,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                   {summary.highPercent > 0 && (
                     <div
                       style={{ width: `${summary.highPercent}%` }}
-                      className="h-full bg-[#F59E0B]"
+                      className="h-full bg-[#FACC15]"
                     />
                   )}
                   {summary.lightPercent > 0 && (
@@ -427,9 +429,8 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                 </div>
               </div>
 
-              {/* Soundtrack Credit */}
               <div className="flex items-center justify-between font-receipt text-[10.5px] pt-0.5">
-                <span className="text-[#57534E]">SOUNDTRACK</span>
+                <span className="text-[#57534E]">AMBIENT CREDIT</span>
                 <span className="font-semibold text-[#1C1917] truncate max-w-[205px]">
                   ♪ {soundtrackCredit}
                 </span>
@@ -438,7 +439,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
 
             <div className="my-3.5 border-t border-dashed border-[#D6D3CD]" />
 
-            {/* Emotional Reflection Quote */}
+            {/* Emotional Quote */}
             <div className="rounded-xl bg-[#F6F3EC] border border-[#EAE5DC] p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#78716C]">
@@ -459,7 +460,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
               </p>
             </div>
 
-            {/* Proportional Color Spectrum Barcode */}
+            {/* Proportional Pastel Color Spectrum Barcode */}
             <div className="mt-4 pt-1">
               <div className="flex items-center justify-between font-receipt text-[9px] font-semibold tracking-wider text-[#78716C] mb-1.5">
                 <span>COLOR SPECTRUM BARCODE</span>
@@ -474,7 +475,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                     title={`#${seg.category} (${Math.round(seg.ratio)}%)`}
                     className="h-full flex items-stretch gap-[1.5px] pr-[2px] last:pr-0"
                   >
-                    {/* Proportional internal barcode density lines */}
                     <div
                       className="flex-[2.2] h-full"
                       style={{ backgroundColor: seg.accent }}
@@ -495,7 +495,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
                 ))}
               </div>
 
-              {/* Category Legend */}
               {summary.categories.length > 0 && (
                 <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                   {summary.categories.map((cat) => {
@@ -527,7 +526,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
             </div>
           </div>
 
-          {/* Bottom Serrated Sawtooth Edge */}
           <SawtoothEdge position="bottom" />
         </div>
 
@@ -540,7 +538,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
             className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F0] active:scale-[0.98] text-[#171717] text-[12.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(0,0,0,0.22)] spring-transition cursor-pointer disabled:opacity-60"
           >
             <Download className="w-4 h-4 text-[#171717]" />
-            {isSavingPng ? '이미지 생성 중...' : '이미지로 소장하기 (Save PNG)'}
+            {isSavingPng ? '이미지 생성 중...' : '영수증 이미지 저장'}
           </button>
 
           <button

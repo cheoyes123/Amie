@@ -84,6 +84,43 @@
   animation: spin-slow 16s linear infinite;
 }
 
+/* Stage 2 & 3 Cloud-to-Pet breathing bounce & sparkle animations */
+@keyframes buddy-bounce {
+  0%, 100% {
+    transform: translateY(0px) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02, 0.98);
+  }
+}
+
+.animate-buddy-bounce {
+  animation: buddy-bounce 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(12deg);
+  }
+}
+
+.animate-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 1.8s ease-in-out infinite;
+}
+
+.animate-star-twinkle-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 2.1s ease-in-out 0.6s infinite;
+}
+
 @keyframes pop-in {
   0% {
     opacity: 0;

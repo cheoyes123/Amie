@@ -122,13 +122,13 @@ export function createSeedData(baseDate = new Date()) {
     },
   ];
 
-  // 5 sample Events: 4 on Today (2 morning completed for instant Receipt richness, 2 afternoon upcoming for Ripple Shift demo) + 1 on adjacent day
+  // 5 sample Events on Today (2 completed = 40% -> Stage 1 Cloud Buddy awake!)
   const events = [
     {
       id: 'evt-1',
       title: '모닝 프로덕트 싱크 & 우선순위 정렬',
       date: todayKey,
-      startMinutes: 9 * 60 + 30, // 09:30
+      startMinutes: 9 * 60 + 15, // 09:15
       duration: 45,
       color: 'blue',
       energyLevel: 'light',
@@ -140,7 +140,7 @@ export function createSeedData(baseDate = new Date()) {
       id: 'evt-2',
       title: '핵심 타임블로킹 UI 집중 설계',
       date: todayKey,
-      startMinutes: 10 * 60 + 30, // 10:30 (peak morning)
+      startMinutes: 10 * 60 + 15, // 10:15 (peak morning)
       duration: 90,
       color: 'peach',
       energyLevel: 'high',
@@ -152,7 +152,7 @@ export function createSeedData(baseDate = new Date()) {
       id: 'evt-3',
       title: '오후 몰입: 인터랙티브 시안 리서치',
       date: todayKey,
-      startMinutes: 15 * 60, // 15:00
+      startMinutes: 15 * 60 + 30, // 15:30
       duration: 60,
       color: 'lavender',
       energyLevel: 'high',
@@ -164,7 +164,7 @@ export function createSeedData(baseDate = new Date()) {
       id: 'evt-4',
       title: '가벼운 컴포넌트 스펙 & QA 싱크',
       date: todayKey,
-      startMinutes: 16 * 60 + 15, // 16:15
+      startMinutes: 16 * 60 + 45, // 16:45
       duration: 45,
       color: 'sage',
       energyLevel: 'light',
@@ -174,15 +174,15 @@ export function createSeedData(baseDate = new Date()) {
     },
     {
       id: 'evt-5',
-      title: '위클리 디자인 크리틱 & 회고',
-      date: altDay1,
-      startMinutes: 17 * 60 + 30, // 17:30
-      duration: 60,
+      title: '데일리 디자인 크리틱 & 회고',
+      date: todayKey,
+      startMinutes: 18 * 60, // 18:00
+      duration: 45,
       color: 'lemon',
       energyLevel: 'light',
       category: '회고',
       completed: false,
-      memo: '이번 주 작업물 공유 및 피드백 아카이빙',
+      memo: '오늘 작업물 정리 및 타임 버디 성장 기록 확인',
     },
   ];
 

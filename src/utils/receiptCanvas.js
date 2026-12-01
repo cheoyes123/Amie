@@ -40,6 +40,117 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
+function drawBuddyStamp(ctx, cx, cy, stage, primaryKey, secondaryKey, isAllClear) {
+  const primary = PASTEL_COLORS[primaryKey] || PASTEL_COLORS.blue;
+  const secondary = PASTEL_COLORS[secondaryKey] || PASTEL_COLORS.peach;
+  const r = 34;
+
+  ctx.save();
+  // Stamp circular seal
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = isAllClear ? 'rgba(254, 249, 195, 0.55)' : '#F8F6F0';
+  ctx.fill();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = isAllClear ? '#D97706' : 'rgba(120, 113, 108, 0.5)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Mini Buddy character inside stamp
+  ctx.translate(cx, cy + 3);
+  const ink = '#3F3F46';
+
+  if (stage === 0) {
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#A1A1AA';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, -18, -10, 36, 20, 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    // Ears for stage 2 & 3
+    if (stage >= 2) {
+      ctx.fillStyle = primary.bg;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-13, -7);
+      ctx.lineTo(-16, -20);
+      ctx.lineTo(-6, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(13, -7);
+      ctx.lineTo(16, -20);
+      ctx.lineTo(6, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = primary.bg;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, -18, -12, 36, 22, 11);
+    ctx.fill();
+    ctx.stroke();
+
+    // Scarf for stage 2 & 3
+    if (stage >= 2) {
+      ctx.fillStyle = secondary.accent;
+      roundRect(ctx, -13, 4, 26, 4.5, 2);
+      ctx.fill();
+    }
+
+    // Crown for stage 3
+    if (stage === 3) {
+      ctx.fillStyle = '#FEF08A';
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -12);
+      ctx.lineTo(-5, -20);
+      ctx.lineTo(-2, -16);
+      ctx.lineTo(0, -22);
+      ctx.lineTo(2, -16);
+      ctx.lineTo(5, -20);
+      ctx.lineTo(7, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Eyes & blush
+    ctx.fillStyle = '#1F2937';
+    if (stage === 3) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-6, -2, 2.5, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6, -2, 2.5, Math.PI, 0);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-6, -2, 2.1, 0, Math.PI * 2);
+      ctx.arc(6, -2, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(253, 164, 175, 0.8)';
+    ctx.beginPath();
+    ctx.ellipse(-10.5, 1.5, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(10.5, 1.5, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export async function exportReceiptAsPng({
   dateDisplay,
   timeDisplay,
@@ -49,7 +160,10 @@ export async function exportReceiptAsPng({
   totalMinutes,
   highPercent,
   lightPercent,
-  auraColors,
+  buddyStage,
+  buddyPrimaryColor,
+  buddySecondaryColor,
+  completionRate,
   vibeBadge,
   soundtrackCredit,
   quote,
@@ -60,7 +174,6 @@ export async function exportReceiptAsPng({
   }
 
   const width = 440;
-  const padX = 26;
   const cardX = 20;
   const cardW = width - cardX * 2;
   const innerW = cardW - 44;
@@ -69,7 +182,7 @@ export async function exportReceiptAsPng({
   const completedRows = Math.max(1, completedEvents.length);
   const carriedRows = carriedEvents.length;
   const carriedSectionH = carriedRows > 0 ? 44 + carriedRows * 28 : 0;
-  const cardBodyH = 445 + completedRows * 30 + carriedSectionH;
+  const cardBodyH = 455 + completedRows * 30 + carriedSectionH;
   const toothH = 10;
   const height = 24 + toothH + cardBodyH + toothH + 24;
 
@@ -83,7 +196,6 @@ export async function exportReceiptAsPng({
   const fontSans = `'Inter', 'Pretendard Variable', Pretendard, -apple-system, sans-serif`;
   const fontMono = `'JetBrains Mono', ui-monospace, monospace`;
 
-  // Outer warm gallery backdrop
   ctx.fillStyle = '#F2EFE9';
   ctx.fillRect(0, 0, width, height);
 
@@ -91,7 +203,6 @@ export async function exportReceiptAsPng({
   const bodyTop = topY + toothH;
   const bodyBottom = bodyTop + cardBodyH;
 
-  // Paper drop shadow + sawtooth silhouette
   ctx.save();
   ctx.shadowColor = 'rgba(28, 25, 23, 0.14)';
   ctx.shadowBlur = 24;
@@ -102,7 +213,6 @@ export async function exportReceiptAsPng({
   const numTeeth = Math.floor(cardW / toothW);
   const actualToothW = cardW / numTeeth;
 
-  // Top sawtooth
   ctx.moveTo(cardX, bodyTop);
   for (let i = 0; i < numTeeth; i++) {
     const x1 = cardX + i * actualToothW + actualToothW / 2;
@@ -111,7 +221,6 @@ export async function exportReceiptAsPng({
     ctx.lineTo(x2, bodyTop);
   }
   ctx.lineTo(cardX + cardW, bodyBottom);
-  // Bottom sawtooth
   for (let i = numTeeth - 1; i >= 0; i--) {
     const x1 = cardX + i * actualToothW + actualToothW / 2;
     const x2 = cardX + i * actualToothW;
@@ -123,7 +232,7 @@ export async function exportReceiptAsPng({
   ctx.fill();
   ctx.restore();
 
-  // Subtle thermal paper grain dots
+  // Thermal grain
   ctx.save();
   ctx.fillStyle = 'rgba(28, 25, 23, 0.025)';
   for (let gx = cardX + 6; gx < cardX + cardW - 4; gx += 12) {
@@ -133,57 +242,35 @@ export async function exportReceiptAsPng({
   }
   ctx.restore();
 
-  // Top-right Aura Gradient Stamp
-  const auraCenterX = cardX + cardW - 56;
-  const auraCenterY = bodyTop + 56;
-  const auraR = 32;
-
-  ctx.save();
-  const grad = ctx.createRadialGradient(
-    auraCenterX - 8,
-    auraCenterY - 8,
-    4,
-    auraCenterX,
-    auraCenterY,
-    auraR + 4
+  const isAllClear = completionRate === 100 && completedEvents.length > 0;
+  const stampX = cardX + cardW - 60;
+  const stampY = bodyTop + 50;
+  drawBuddyStamp(
+    ctx,
+    stampX,
+    stampY,
+    buddyStage,
+    buddyPrimaryColor,
+    buddySecondaryColor,
+    isAllClear
   );
-  grad.addColorStop(0, auraColors[0]);
-  grad.addColorStop(0.65, auraColors[1]);
-  grad.addColorStop(1, 'rgba(255, 253, 248, 0.1)');
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.arc(auraCenterX, auraCenterY, auraR, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
 
-  // Dashed stamp ring
-  ctx.globalAlpha = 0.55;
-  ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = '#57534E';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(auraCenterX, auraCenterY, auraR - 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.restore();
-
-  // Vibe Badge pill overlapping lower half of stamp
+  // Badge pill under stamp
   ctx.save();
-  ctx.font = `700 8.5px ${fontMono}`;
-  const badgeText = vibeBadge;
-  const badgeW = ctx.measureText(badgeText).width + 14;
-  const badgeX = auraCenterX - badgeW / 2;
-  const badgeY = auraCenterY + 14;
-  roundRect(ctx, badgeX, badgeY, badgeW, 18, 9);
-  ctx.fillStyle = '#1C1917';
+  ctx.font = `700 8px ${fontMono}`;
+  const badgeW = Math.min(132, ctx.measureText(vibeBadge).width + 14);
+  const badgeX = stampX - badgeW / 2;
+  const badgeY = stampY + 24;
+  roundRect(ctx, badgeX, badgeY, badgeW, 17, 8.5);
+  ctx.fillStyle = isAllClear ? '#D97706' : '#1C1917';
   ctx.fill();
   ctx.fillStyle = '#FFFDF8';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(badgeText, auraCenterX, badgeY + 9.5);
+  drawTruncatedText(ctx, vibeBadge, stampX, badgeY + 9, badgeW - 8);
   ctx.restore();
 
-  // Header text
+  // Header
   let y = bodyTop + 26;
   ctx.fillStyle = '#78716C';
   ctx.font = `600 9.5px ${fontMono}`;
@@ -198,10 +285,14 @@ export async function exportReceiptAsPng({
 
   y += 20;
   ctx.fillStyle = '#78716C';
-  ctx.font = `500 10.5px ${fontMono}`;
-  ctx.fillText(`${dateDisplay}  ${timeDisplay}   #AF-${todayKey.replace(/-/g, '')}`, innerX, y);
+  ctx.font = `500 10px ${fontMono}`;
+  ctx.fillText(`${dateDisplay} · ${timeDisplay}`, innerX, y);
 
-  // Dashed divider
+  y += 15;
+  ctx.fillStyle = '#A8A29E';
+  ctx.font = `500 9.5px ${fontMono}`;
+  ctx.fillText(`BUDDY LV.${buddyStage} · ${completionRate}% CLEAR`, innerX, y);
+
   const drawDash = (dy) => {
     ctx.save();
     ctx.setLineDash([4, 4]);
@@ -214,14 +305,13 @@ export async function exportReceiptAsPng({
     ctx.restore();
   };
 
-  y += 18;
+  y += 16;
   drawDash(y);
 
-  // Table header
   y += 18;
   ctx.fillStyle = '#78716C';
   ctx.font = `600 9.5px ${fontMono}`;
-  ctx.fillText('COMPLETED BLOCK', innerX, y);
+  ctx.fillText('COMPLETED BLOCKS', innerX, y);
   ctx.textAlign = 'right';
   ctx.fillText('ENERGY / TIME', innerX + innerW, y);
   ctx.textAlign = 'left';
@@ -258,14 +348,13 @@ export async function exportReceiptAsPng({
     });
   }
 
-  // Carried over section
   if (carriedEvents.length > 0) {
     y += 12;
     drawDash(y);
     y += 18;
     ctx.fillStyle = '#A8A29E';
     ctx.font = `600 9.5px ${fontMono}`;
-    ctx.fillText('CARRIED OVER (이월 예정)', innerX, y);
+    ctx.fillText('CARRIED OVER (이월)', innerX, y);
     y += 8;
 
     carriedEvents.forEach((ev) => {
@@ -294,7 +383,6 @@ export async function exportReceiptAsPng({
   y += 14;
   drawDash(y);
 
-  // TOTAL section
   y += 22;
   ctx.fillStyle = '#171717';
   ctx.font = `700 11px ${fontMono}`;
@@ -313,33 +401,31 @@ export async function exportReceiptAsPng({
   ctx.font = `500 10.5px ${fontMono}`;
   ctx.fillText('ENERGY BALANCE', innerX, y);
   ctx.textAlign = 'right';
-  ctx.fillText(`⚡${highPercent}%  /  🌿${lightPercent}%`, innerX + innerW, y);
+  ctx.fillText(`⚡${highPercent}% vs 🌿${lightPercent}%`, innerX + innerW, y);
   ctx.textAlign = 'left';
 
-  // Energy balance bar
   y += 8;
   roundRect(ctx, innerX, y, innerW, 5, 2.5);
   ctx.fillStyle = '#E7E5E4';
   ctx.fill();
   if (highPercent > 0) {
     roundRect(ctx, innerX, y, (innerW * highPercent) / 100, 5, 2.5);
-    ctx.fillStyle = '#F59E0B';
+    ctx.fillStyle = '#FACC15';
     ctx.fill();
   }
 
   y += 22;
   ctx.fillStyle = '#57534E';
   ctx.font = `500 10.5px ${fontMono}`;
-  ctx.fillText('SOUNDTRACK', innerX, y);
+  ctx.fillText('AMBIENT CREDIT', innerX, y);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#1C1917';
-  drawTruncatedText(ctx, soundtrackCredit, innerX + innerW, y, innerW - 95);
+  drawTruncatedText(ctx, `♪ ${soundtrackCredit}`, innerX + innerW, y, innerW - 105);
   ctx.textAlign = 'left';
 
   y += 16;
   drawDash(y);
 
-  // Quote box
   y += 14;
   roundRect(ctx, innerX, y, innerW, 52, 10);
   ctx.fillStyle = '#F6F3EC';
@@ -355,7 +441,6 @@ export async function exportReceiptAsPng({
     ctx.fillText(ln, innerX + 12, y + 22 + idx * 17);
   });
 
-  // Color Spectrum Barcode (proportional widths!)
   y += 70;
   ctx.fillStyle = '#78716C';
   ctx.font = `600 9px ${fontMono}`;
@@ -368,11 +453,12 @@ export async function exportReceiptAsPng({
 
   spectrumSegments.forEach((seg) => {
     const segW = Math.max(4, (seg.ratio / 100) * barcodeW);
-    // Draw crisp barcode stripes inside each proportional segment
     let sx = bx;
     let toggle = true;
     while (sx < bx + segW - 1) {
-      const stripeW = toggle ? Math.min(4.5, bx + segW - sx) : Math.min(2, bx + segW - sx);
+      const stripeW = toggle
+        ? Math.min(4.5, bx + segW - sx)
+        : Math.min(2, bx + segW - sx);
       ctx.fillStyle = toggle ? seg.accent : seg.soft;
       ctx.fillRect(sx, y, stripeW, barcodeH);
       sx += stripeW + 1.4;
@@ -391,8 +477,9 @@ export async function exportReceiptAsPng({
     y
   );
 
-  // Trigger download
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const blob = await new Promise((resolve) =>
+    canvas.toBlob(resolve, 'image/png')
+  );
   if (!blob) return;
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

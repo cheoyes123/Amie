@@ -350,10 +350,10 @@ export default function CalendarGrid({
             type="button"
             onClick={() => onRippleShift(nowMinutes)}
             title="현재 시각 이후 오늘의 모든 일정을 충돌 없이 +30분 뒤로 밉니다"
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] hover:bg-[#FFEDD5] active:scale-[0.97] text-[12px] font-medium text-[#9A3412] spring-transition cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#FED7AA] bg-[#FFEDD5]/75 hover:bg-[#FFEDD5] active:scale-[0.97] text-[12px] font-medium text-[#7C2D12] spring-transition cursor-pointer whitespace-nowrap"
           >
             <FastForward className="w-3.5 h-3.5 text-[#EA580C]" />
-            <span>변수 발생: 이후 일정 +30분 밀기</span>
+            <span>도미노 일정 밀기 (+30m Shift)</span>
           </button>
 
           {/* Quick add event */}
@@ -788,7 +788,7 @@ export default function CalendarGrid({
                               className={`absolute top-1.5 right-1.5 w-4 h-4 rounded-full border flex items-center justify-center spring-transition cursor-pointer z-20 ${
                                 evt.completed
                                   ? 'bg-[#171717] border-[#171717] text-white opacity-100'
-                                  : 'bg-white/85 border-[#D4D4D8] text-transparent opacity-0 group-hover:opacity-100 hover:border-[#171717]'
+                                  : 'bg-white/90 border-[#D4D4D8] text-transparent opacity-70 group-hover:opacity-100 hover:border-[#171717]'
                               }`}
                             >
                               <Check className="w-2.5 h-2.5 stroke-[2.8]" />
