@@ -40,115 +40,314 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-function drawBuddyStamp(ctx, cx, cy, stage, primaryKey, secondaryKey, isAllClear) {
-  const primary = PASTEL_COLORS[primaryKey] || PASTEL_COLORS.blue;
-  const secondary = PASTEL_COLORS[secondaryKey] || PASTEL_COLORS.peach;
-  const r = 34;
+function drawMiniatureRoomArtwork(
+  ctx,
+  rx,
+  ry,
+  rw,
+  rh,
+  completedCount,
+  isAllClear,
+  rugColorKey,
+  secondaryColorKey
+) {
+  const rugPalette = PASTEL_COLORS[rugColorKey] || PASTEL_COLORS.blue;
+  const accentPalette =
+    PASTEL_COLORS[secondaryColorKey] || PASTEL_COLORS.peach;
+  const has1 = completedCount >= 1;
+  const has2 = completedCount >= 2;
+  const has3 = completedCount >= 3;
+  const hasAll = isAllClear && completedCount > 0;
 
   ctx.save();
-  // Stamp circular seal
+  roundRect(ctx, rx, ry, rw, rh, 8);
+  ctx.clip();
+
+  const sx = rw / 320;
+  const sy = rh / 240;
+  ctx.translate(rx, ry);
+  ctx.scale(sx, sy);
+
+  // Walls
+  ctx.fillStyle = has3 ? '#ECE6DF' : '#FAF6EE';
+  ctx.fillRect(0, 0, 320, 164);
+
+  ctx.fillStyle = has3 ? '#E2DBD2' : '#F3EDE1';
   ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = isAllClear ? 'rgba(254, 249, 195, 0.55)' : '#F8F6F0';
+  ctx.moveTo(0, 0);
+  ctx.lineTo(26, 18);
+  ctx.lineTo(26, 164);
+  ctx.lineTo(0, 180);
+  ctx.closePath();
   ctx.fill();
-  ctx.setLineDash([4, 3]);
-  ctx.strokeStyle = isAllClear ? '#D97706' : 'rgba(120, 113, 108, 0.5)';
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-  ctx.setLineDash([]);
 
-  // Mini Buddy character inside stamp
-  ctx.translate(cx, cy + 3);
-  const ink = '#3F3F46';
+  ctx.fillStyle = has3 ? '#D6CDC1' : '#EAE0D0';
+  ctx.fillRect(26, 156, 294, 8);
 
-  if (stage === 0) {
-    ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = '#A1A1AA';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, -18, -10, 36, 20, 10);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  } else {
-    // Ears for stage 2 & 3
-    if (stage >= 2) {
-      ctx.fillStyle = primary.bg;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-13, -7);
-      ctx.lineTo(-16, -20);
-      ctx.lineTo(-6, -12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+  // Oak floor
+  ctx.fillStyle = has3 ? '#D4BA98' : '#E9D3B4';
+  ctx.beginPath();
+  ctx.moveTo(0, 180);
+  ctx.lineTo(26, 164);
+  ctx.lineTo(320, 164);
+  ctx.lineTo(320, 240);
+  ctx.lineTo(0, 240);
+  ctx.closePath();
+  ctx.fill();
 
-      ctx.beginPath();
-      ctx.moveTo(13, -7);
-      ctx.lineTo(16, -20);
-      ctx.lineTo(6, -12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Body
-    ctx.fillStyle = primary.bg;
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, -18, -12, 36, 22, 11);
-    ctx.fill();
-    ctx.stroke();
-
-    // Scarf for stage 2 & 3
-    if (stage >= 2) {
-      ctx.fillStyle = secondary.accent;
-      roundRect(ctx, -13, 4, 26, 4.5, 2);
-      ctx.fill();
-    }
-
-    // Crown for stage 3
-    if (stage === 3) {
-      ctx.fillStyle = '#FEF08A';
-      ctx.strokeStyle = '#D97706';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-7, -12);
-      ctx.lineTo(-5, -20);
-      ctx.lineTo(-2, -16);
-      ctx.lineTo(0, -22);
-      ctx.lineTo(2, -16);
-      ctx.lineTo(5, -20);
-      ctx.lineTo(7, -12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Eyes & blush
-    ctx.fillStyle = '#1F2937';
-    if (stage === 3) {
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(-6, -2, 2.5, Math.PI, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(6, -2, 2.5, Math.PI, 0);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(-6, -2, 2.1, 0, Math.PI * 2);
-      ctx.arc(6, -2, 2.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = 'rgba(253, 164, 175, 0.8)';
+  ctx.strokeStyle = has3 ? '#C2A580' : '#D9BE99';
+  ctx.lineWidth = 1;
+  [184, 204, 224].forEach((py) => {
     ctx.beginPath();
-    ctx.ellipse(-10.5, 1.5, 2.6, 1.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(10.5, 1.5, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, py);
+    ctx.lineTo(320, py);
+    ctx.stroke();
+  });
+
+  // Window frame
+  roundRect(ctx, 39, 29, 116, 92, 6);
+  ctx.fillStyle = '#D6B48C';
+  ctx.fill();
+  ctx.strokeStyle = '#6B5344';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Sky
+  ctx.save();
+  roundRect(ctx, 44, 34, 106, 82, 4);
+  ctx.clip();
+  const skyGrad = ctx.createLinearGradient(0, 34, 0, 116);
+  if (has3) {
+    skyGrad.addColorStop(0, '#312E81');
+    skyGrad.addColorStop(0.55, '#7E22CE');
+    skyGrad.addColorStop(1, '#F9A8D4');
+  } else {
+    skyGrad.addColorStop(0, '#BAE6FD');
+    skyGrad.addColorStop(0.65, '#E0F2FE');
+    skyGrad.addColorStop(1, '#FEF9C3');
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(44, 34, 106, 82);
+
+  if (has3) {
+    // Crescent moon & stars
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(127, 50, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#581C87';
+    ctx.beginPath();
+    ctx.arc(130, 47, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FEF9C3';
+    [
+      [62, 47, 1.5],
+      [86, 56, 1.3],
+      [104, 44, 1.6],
+    ].forEach(([cx, cy, r]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (hasAll) {
+      ctx.strokeStyle = '#FEF9C3';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(114, 46);
+      ctx.lineTo(132, 34);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(70, 58, 8, 0, Math.PI * 2);
+    ctx.arc(78, 56, 9, 0, Math.PI * 2);
+    ctx.arc(85, 59, 6, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
+
+  // Window mullions & sill
+  ctx.strokeStyle = '#6B5344';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(97, 34);
+  ctx.lineTo(97, 116);
+  ctx.moveTo(44, 75);
+  ctx.lineTo(150, 75);
+  ctx.stroke();
+
+  roundRect(ctx, 35, 119, 124, 6, 2);
+  ctx.fillStyle = '#E5C9A3';
+  ctx.fill();
+  ctx.stroke();
+
+  // Fairy lights when all clear
+  if (hasAll) {
+    ctx.strokeStyle = '#57534E';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(30, 18);
+    ctx.quadraticCurveTo(100, 34, 165, 20);
+    ctx.quadraticCurveTo(235, 34, 306, 16);
+    ctx.stroke();
+
+    [52, 84, 118, 152, 188, 224, 260, 292].forEach((bx) => {
+      const by = 24;
+      const g = ctx.createRadialGradient(bx, by + 4, 1, bx, by + 4, 9);
+      g.addColorStop(0, 'rgba(254,240,138,0.9)');
+      g.addColorStop(1, 'rgba(254,240,138,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by + 4, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(bx, by + 5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Lamp warm glow
+  if (has2) {
+    const lg = ctx.createRadialGradient(250, 104, 4, 250, 104, has3 ? 72 : 54);
+    lg.addColorStop(0, 'rgba(254,240,138,0.82)');
+    lg.addColorStop(0.55, 'rgba(253,230,138,0.32)');
+    lg.addColorStop(1, 'rgba(253,230,138,0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.arc(250, 104, has3 ? 72 : 54, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Chair & Desk
+  roundRect(ctx, 166, 108, 30, 22, 8);
+  ctx.fillStyle = accentPalette.bg;
+  ctx.fill();
+  ctx.strokeStyle = '#5C4B3E';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.strokeStyle = '#6B5344';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(160, 134);
+  ctx.lineTo(156, 176);
+  ctx.moveTo(274, 134);
+  ctx.lineTo(278, 176);
+  ctx.stroke();
+
+  roundRect(ctx, 150, 124, 136, 11, 4);
+  ctx.fillStyle = '#DFBE97';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Stage 1+: Pastel Rug & Plants
+  if (has1) {
+    ctx.fillStyle = rugPalette.bg;
+    ctx.strokeStyle = rugPalette.accent;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(116, 202, 62, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Monstera pot
+    ctx.fillStyle = '#4ADE80';
+    ctx.beginPath();
+    ctx.arc(44, 135, 11, 0, Math.PI * 2);
+    ctx.arc(54, 131, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FDBA74';
+    ctx.strokeStyle = '#6B5344';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(35, 148);
+    ctx.lineTo(59, 148);
+    ctx.lineTo(55, 172);
+    ctx.lineTo(39, 172);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cactus
+    roundRect(ctx, 284, 144, 13, 26, 6.5);
+    ctx.fillStyle = '#86EFAC';
+    ctx.fill();
+    ctx.fillStyle = '#E9D5FF';
+    ctx.beginPath();
+    ctx.moveTo(280, 168);
+    ctx.lineTo(301, 168);
+    ctx.lineTo(298, 186);
+    ctx.lineTo(283, 186);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Stage 2+: Mug, Laptop & Lamp
+  if (has2) {
+    roundRect(ctx, 167, 113, 12, 11, 2.5);
+    ctx.fillStyle = '#FFEDD5';
+    ctx.fill();
+    ctx.strokeStyle = '#6B5344';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#52525B';
+    ctx.fillRect(195, 100, 30, 21);
+    ctx.strokeRect(195, 100, 30, 21);
+    ctx.fillStyle = '#E0F2FE';
+    ctx.fillRect(198, 103, 24, 14);
+
+    // Lamp
+    ctx.strokeStyle = '#52525B';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(256, 122);
+    ctx.lineTo(261, 103);
+    ctx.lineTo(249, 95);
+    ctx.stroke();
+    ctx.fillStyle = '#FEF08A';
+    ctx.strokeStyle = '#854D0E';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(238, 104);
+    ctx.lineTo(256, 104);
+    ctx.lineTo(252, 90);
+    ctx.lineTo(242, 90);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Stage 3+: Sleeping Loaf Cat on Rug
+  if (has3) {
+    ctx.fillStyle = '#FEF3C7';
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, 96, 180, 42, 26, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(104, 189, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  // Frame border
+  roundRect(ctx, rx, ry, rw, rh, 8);
+  ctx.strokeStyle = '#E7E2D8';
+  ctx.lineWidth = 1;
+  ctx.stroke();
 }
 
 export async function exportReceiptAsPng({
@@ -157,14 +356,14 @@ export async function exportReceiptAsPng({
   todayKey,
   completedEvents,
   carriedEvents,
+  completedCount,
+  isAllClear,
+  rugColor,
+  secondaryColor,
   totalMinutes,
   highPercent,
   lightPercent,
-  buddyStage,
-  buddyPrimaryColor,
-  buddySecondaryColor,
-  completionRate,
-  vibeBadge,
+  stampBadge,
   soundtrackCredit,
   quote,
   spectrumSegments,
@@ -179,10 +378,13 @@ export async function exportReceiptAsPng({
   const innerW = cardW - 44;
   const innerX = cardX + 22;
 
+  const artBoxW = innerW - 14;
+  const artBoxH = Math.round(artBoxW * 0.75);
+
   const completedRows = Math.max(1, completedEvents.length);
   const carriedRows = carriedEvents.length;
   const carriedSectionH = carriedRows > 0 ? 44 + carriedRows * 28 : 0;
-  const cardBodyH = 455 + completedRows * 30 + carriedSectionH;
+  const cardBodyH = 440 + artBoxH + completedRows * 30 + carriedSectionH;
   const toothH = 10;
   const height = 24 + toothH + cardBodyH + toothH + 24;
 
@@ -242,56 +444,62 @@ export async function exportReceiptAsPng({
   }
   ctx.restore();
 
-  const isAllClear = completionRate === 100 && completedEvents.length > 0;
-  const stampX = cardX + cardW - 60;
-  const stampY = bodyTop + 50;
-  drawBuddyStamp(
-    ctx,
-    stampX,
-    stampY,
-    buddyStage,
-    buddyPrimaryColor,
-    buddySecondaryColor,
-    isAllClear
-  );
-
-  // Badge pill under stamp
-  ctx.save();
-  ctx.font = `700 8px ${fontMono}`;
-  const badgeW = Math.min(132, ctx.measureText(vibeBadge).width + 14);
-  const badgeX = stampX - badgeW / 2;
-  const badgeY = stampY + 24;
-  roundRect(ctx, badgeX, badgeY, badgeW, 17, 8.5);
-  ctx.fillStyle = isAllClear ? '#D97706' : '#1C1917';
-  ctx.fill();
-  ctx.fillStyle = '#FFFDF8';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  drawTruncatedText(ctx, vibeBadge, stampX, badgeY + 9, badgeW - 8);
-  ctx.restore();
-
   // Header
   let y = bodyTop + 26;
   ctx.fillStyle = '#78716C';
   ctx.font = `600 9.5px ${fontMono}`;
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText('AMIE FLOW · DAILY TIME RECEIPT', innerX, y);
+  ctx.fillText('AMIE FLOW · TIME RECEIPT', innerX, y);
 
-  y += 24;
+  ctx.textAlign = 'right';
+  ctx.fillText(`${dateDisplay} · ${timeDisplay}`, innerX + innerW, y);
+  ctx.textAlign = 'left';
+
+  y += 22;
   ctx.fillStyle = '#171717';
   ctx.font = `700 20px ${fontSans}`;
   ctx.fillText('오늘의 시간 영수증', innerX, y);
 
-  y += 20;
-  ctx.fillStyle = '#78716C';
-  ctx.font = `500 10px ${fontMono}`;
-  ctx.fillText(`${dateDisplay} · ${timeDisplay}`, innerX, y);
+  // Framed Lo-fi Room Snapshot
+  y += 14;
+  roundRect(ctx, innerX, y, innerW, artBoxH + 22, 12);
+  ctx.fillStyle = '#F8F5EE';
+  ctx.fill();
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = '#D6D3CD';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
 
-  y += 15;
-  ctx.fillStyle = '#A8A29E';
-  ctx.font = `500 9.5px ${fontMono}`;
-  ctx.fillText(`BUDDY LV.${buddyStage} · ${completionRate}% CLEAR`, innerX, y);
+  drawMiniatureRoomArtwork(
+    ctx,
+    innerX + 7,
+    y + 7,
+    artBoxW,
+    artBoxH,
+    completedCount,
+    isAllClear,
+    rugColor,
+    secondaryColor
+  );
+
+  // Stamp badge under artwork
+  ctx.save();
+  ctx.font = `700 8.5px ${fontMono}`;
+  const badgeW = Math.min(innerW - 20, ctx.measureText(stampBadge).width + 20);
+  const badgeX = cardX + cardW / 2 - badgeW / 2;
+  const badgeY = y + artBoxH + 11;
+  roundRect(ctx, badgeX, badgeY, badgeW, 18, 9);
+  ctx.fillStyle = isAllClear ? '#D97706' : '#1C1917';
+  ctx.fill();
+  ctx.fillStyle = '#FFFDF8';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(stampBadge, cardX + cardW / 2, badgeY + 9.5);
+  ctx.restore();
+
+  y += artBoxH + 34;
 
   const drawDash = (dy) => {
     ctx.save();
@@ -305,7 +513,6 @@ export async function exportReceiptAsPng({
     ctx.restore();
   };
 
-  y += 16;
   drawDash(y);
 
   y += 18;

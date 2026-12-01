@@ -11,7 +11,7 @@ import {
 } from './utils/dateUtils';
 import { END_HOUR, PASTEL_COLORS } from './constants/theme';
 
-const STORAGE_KEY = 'amie_flow_state_v3';
+const STORAGE_KEY = 'amie_flow_state_v4';
 
 function loadInitialState() {
   try {

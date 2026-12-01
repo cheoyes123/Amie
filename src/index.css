@@ -84,18 +84,78 @@
   animation: spin-slow 16s linear infinite;
 }
 
-/* Stage 2 & 3 Cloud-to-Pet breathing bounce & sparkle animations */
-@keyframes buddy-bounce {
-  0%, 100% {
-    transform: translateY(0px) scale(1, 1);
+/* Lo-fi Miniature Room animations */
+@keyframes item-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(8px);
   }
-  50% {
-    transform: translateY(-4px) scale(1.02, 0.98);
+  70% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
-.animate-buddy-bounce {
-  animation: buddy-bounce 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+.animate-item-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: item-pop-in 480ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+@keyframes cat-breathe {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.045) scaleX(0.985);
+  }
+}
+
+.animate-cat-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cat-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  10% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+    transform: translate(-38px, 24px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-38px, 24px);
+  }
+}
+
+.animate-shooting-star {
+  animation: shooting-star 4.2s ease-out infinite;
+}
+
+@keyframes steam-rise {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.75;
+    transform: translateY(-2.5px);
+  }
+}
+
+.animate-steam {
+  animation: steam-rise 2.4s ease-in-out infinite;
 }
 
 @keyframes star-twinkle {

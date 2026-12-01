@@ -18,7 +18,7 @@ import {
   formatMinutesToTime,
   toDateKey,
 } from '../utils/dateUtils';
-import TimeBuddyCard from './TimeBuddyCard';
+import LofiRoomCard from './LofiRoomCard';
 
 const TIMER_MODES = [
   { id: 'focus', label: '집중 25m', seconds: 25 * 60 },
@@ -168,8 +168,8 @@ export default function FocusPanel({
   return (
     <aside className="w-[300px] xl:w-[325px] shrink-0 h-full bg-[#FFFFFF] border-l border-[#EAEAEA] flex flex-col justify-between p-3.5 gap-3 overflow-y-auto minimal-scroll select-none">
       <div className="flex flex-col gap-3">
-        {/* Top Widget: Cloud-to-Pet Time Buddy Growth Card */}
-        <TimeBuddyCard todayEvents={todayEvents} />
+        {/* Top Widget: Lo-fi Miniature Room Art Card */}
+        <LofiRoomCard todayEvents={todayEvents} />
 
         {/* Middle-1 Widget: Linked Focus Pomodoro Timer */}
         <section className="rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA]/75 p-3.5 flex flex-col">

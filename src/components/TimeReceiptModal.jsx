@@ -7,13 +7,13 @@ import {
   toDateKey,
 } from '../utils/dateUtils';
 import { exportReceiptAsPng } from '../utils/receiptCanvas';
-import TimeBuddySvg, { getBuddyStage } from './TimeBuddySvg';
+import LofiRoomSvg from './LofiRoomSvg';
 
 const POETIC_QUOTES = [
   '서두르지 않아도, 나만의 리듬으로 채운 하루는 충분히 빛납니다.',
   '오늘 쌓아올린 작은 몰입의 조각들이 내일의 큰 확신이 될 거예요.',
   '에너지가 흐르는 방향에 귀 기울인 오늘, 스스로에게 다정한 마침표를 찍어요.',
-  '완벽한 속도보다 나다운 밀도로 채워낸 소중한 시간의 기록입니다.',
+  '아늑한 작업실의 불빛처럼, 오늘의 시간도 따뜻하게 기록되었어요.',
 ];
 
 function SawtoothEdge({ position = 'top' }) {
@@ -64,17 +64,20 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
     const carriedEvents = todayEvents.filter((ev) => !ev.completed);
 
     const totalMinutes = completedEvents.reduce((acc, ev) => acc + ev.duration, 0);
+    const completedCount = completedEvents.length;
+    const isAllClear =
+      todayEvents.length > 0 && completedCount === todayEvents.length;
 
     const completionRate =
       todayEvents.length > 0
-        ? Math.round((completedEvents.length / todayEvents.length) * 100)
+        ? Math.round((completedCount / todayEvents.length) * 100)
         : 0;
-    const buddyStage = getBuddyStage(completionRate);
-    const buddyPrimaryColor = completedEvents[0]?.color || 'blue';
-    const buddySecondaryColor =
+
+    const rugColor = completedEvents[0]?.color || 'blue';
+    const secondaryColor =
       completedEvents[1]?.color || completedEvents[0]?.color || 'peach';
 
-    // Energy balance based on completed minutes
+    // Energy balance
     let highMinutes = 0;
     let lightMinutes = 0;
     completedEvents.forEach((ev) => {
@@ -89,19 +92,13 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       totalMinutes > 0 ? Math.round((highMinutes / totalMinutes) * 100) : 0;
     const lightPercent = totalMinutes > 0 ? 100 - highPercent : 0;
 
-    // Stamp Badge
-    let vibeBadge = 'BALANCED FLOW';
-    if (completionRate === 100 && todayEvents.length > 0) {
-      vibeBadge = 'ALL CLEAR · PERFECT RHYTHM';
-    } else if (totalMinutes === 0) {
-      vibeBadge = 'QUIET CANVAS';
-    } else if (highPercent >= 62) {
-      vibeBadge = 'DEEP CREATOR';
-    } else if (lightPercent >= 62) {
-      vibeBadge = 'GENTLE RECHARGE';
+    let stampBadge = `ROOM STAGE · ${completedCount} ITEMS`;
+    if (isAllClear) {
+      stampBadge = 'COZY ROOM COMPLETED · 100%';
+    } else if (completedCount === 0) {
+      stampBadge = 'QUIET STUDIO · 0%';
     }
 
-    // Group by category + color for proportional spectrum barcode
     const categoryMap = {};
     completedEvents.forEach((ev) => {
       const cat = ev.category || '일반';
@@ -132,13 +129,13 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
           })
         : [
             {
-              category: '대기',
+              category: '여백',
               ratio: 50,
               accent: '#D6D3CD',
               soft: '#E7E5E4',
             },
             {
-              category: '여유',
+              category: '휴식',
               ratio: 50,
               accent: '#BBF7D0',
               soft: '#DCFCE7',
@@ -149,14 +146,15 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
       todayEvents,
       completedEvents,
       carriedEvents,
+      completedCount,
+      isAllClear,
       totalMinutes,
       completionRate,
-      buddyStage,
-      buddyPrimaryColor,
-      buddySecondaryColor,
+      rugColor,
+      secondaryColor,
       highPercent,
       lightPercent,
-      vibeBadge,
+      stampBadge,
       categories,
       spectrumSegments,
     };
@@ -198,8 +196,7 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
   const handleCopyReceipt = async () => {
     const lines = [
       `[AMIE FLOW · DAILY TIME RECEIPT]`,
-      `DATE: ${dateDisplay} ${timeDisplay} | ${summary.vibeBadge}`,
-      `TIME BUDDY: LV.${summary.buddyStage} (${summary.completionRate}%)`,
+      `DATE: ${dateDisplay} ${timeDisplay} | ${summary.stampBadge}`,
       `TOTAL FOCUS: ${formatDurationLabel(summary.totalMinutes)}`,
       `ENERGY BALANCE: ⚡${summary.highPercent}% / 🌿${summary.lightPercent}%`,
       `SOUNDTRACK: ${soundtrackCredit}`,
@@ -237,14 +234,15 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
         todayKey,
         completedEvents: summary.completedEvents,
         carriedEvents: summary.carriedEvents,
+        completedCount: summary.completedCount,
+        isAllClear: summary.isAllClear,
+        rugColor: summary.rugColor,
+        secondaryColor: summary.secondaryColor,
         totalMinutes: summary.totalMinutes,
         highPercent: summary.highPercent,
         lightPercent: summary.lightPercent,
-        buddyStage: summary.buddyStage,
-        buddyPrimaryColor: summary.buddyPrimaryColor,
-        buddySecondaryColor: summary.buddySecondaryColor,
         completionRate: summary.completionRate,
-        vibeBadge: summary.vibeBadge,
+        stampBadge: summary.stampBadge,
         soundtrackCredit,
         quote: activeQuote,
         spectrumSegments: summary.spectrumSegments,
@@ -254,9 +252,6 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
     }
   };
 
-  const isAllClear =
-    summary.completionRate === 100 && summary.todayEvents.length > 0;
-
   return (
     <div
       onClick={onClose}
@@ -264,60 +259,54 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[406px] flex flex-col items-center"
+        className="w-full max-w-[408px] flex flex-col items-center"
       >
-        {/* Thermal Printer Slot Accent */}
         <div className="w-[92%] h-1.5 rounded-full bg-black/35 blur-[1px] -mb-0.5 z-0" />
 
         <div className="w-full animate-receipt-print drop-shadow-[0_24px_54px_rgba(0,0,0,0.28)]">
           <SawtoothEdge position="top" />
 
-          <div className="thermal-paper px-6 pt-3 pb-5 border-x border-[#EFECE5] text-[#1C1917] max-h-[73vh] overflow-y-auto minimal-scroll relative">
-            {/* Top-Right Time Buddy Character Stamp */}
-            <div className="float-right ml-3 mb-2 flex flex-col items-center">
-              <div
-                className={`w-[78px] h-[78px] rounded-full border-2 border-dashed flex items-center justify-center relative ${
-                  isAllClear
-                    ? 'border-[#F59E0B]/70 bg-[#FEF9C3]/45'
-                    : 'border-[#78716C]/45 bg-[#F8F6F0]'
-                }`}
-              >
-                <TimeBuddySvg
-                  stage={summary.buddyStage}
-                  primaryColor={summary.buddyPrimaryColor}
-                  secondaryColor={summary.buddySecondaryColor}
-                  size={66}
+          <div className="thermal-paper px-6 pt-3 pb-5 border-x border-[#EFECE5] text-[#1C1917] max-h-[75vh] overflow-y-auto minimal-scroll relative">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-receipt text-[9.5px] font-semibold tracking-[0.2em] text-[#78716C] uppercase">
+                  AMIE FLOW · TIME RECEIPT
+                </p>
+                <h2 className="text-[19px] font-bold tracking-tight text-[#171717] mt-0.5">
+                  오늘의 시간 영수증
+                </h2>
+              </div>
+              <div className="text-right font-receipt text-[10px] text-[#78716C]">
+                <p>{dateDisplay}</p>
+                <p>{timeDisplay}</p>
+              </div>
+            </div>
+
+            {/* Top Artwork Snapshot: Framed Miniature Room Stamp */}
+            <div className="mt-3 rounded-xl border border-dashed border-[#D6D3CD] bg-[#F8F5EE] p-2 flex flex-col items-center relative">
+              <div className="w-full aspect-[4/3] rounded-lg overflow-hidden border border-[#E7E2D8] bg-[#FAF6EE]">
+                <LofiRoomSvg
+                  completedCount={summary.completedCount}
+                  isAllClear={summary.isAllClear}
+                  rugColor={summary.rugColor}
+                  secondaryColor={summary.secondaryColor}
                   animate={false}
+                  className="w-full h-full object-cover"
                 />
               </div>
               <span
-                className={`-mt-2 z-10 font-receipt text-[8.5px] font-bold tracking-[0.09em] px-2 py-0.5 rounded-full shadow-xs whitespace-nowrap ${
-                  isAllClear
+                className={`-mt-2.5 z-10 font-receipt text-[9px] font-bold tracking-[0.11em] px-3 py-0.5 rounded-full shadow-xs ${
+                  summary.isAllClear
                     ? 'bg-[#D97706] text-white'
                     : 'bg-[#1C1917] text-[#FFFDF8]'
                 }`}
               >
-                {summary.vibeBadge}
+                {summary.stampBadge}
               </span>
             </div>
 
-            {/* Header */}
-            <div className="pr-2">
-              <p className="font-receipt text-[9.5px] font-semibold tracking-[0.2em] text-[#78716C] uppercase">
-                AMIE FLOW · TIME RECEIPT
-              </p>
-              <h2 className="text-[19px] font-bold tracking-tight text-[#171717] mt-1">
-                오늘의 시간 영수증
-              </h2>
-              <p className="font-receipt text-[10.5px] text-[#78716C] mt-1.5">
-                {dateDisplay} · {timeDisplay}
-              </p>
-              <p className="font-receipt text-[10px] text-[#A8A29E] mt-0.5">
-                BUDDY LV.{summary.buddyStage} · {summary.completionRate}% CLEAR
-              </p>
-            </div>
-
-            <div className="clear-both my-3.5 border-t border-dashed border-[#D6D3CD]" />
+            <div className="my-3.5 border-t border-dashed border-[#D6D3CD]" />
 
             {/* Itemized Settlement Table */}
             <div>

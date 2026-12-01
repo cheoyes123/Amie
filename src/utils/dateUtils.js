@@ -122,7 +122,7 @@ export function createSeedData(baseDate = new Date()) {
     },
   ];
 
-  // 5 sample Events on Today (2 completed = 40% -> Stage 1 Cloud Buddy awake!)
+  // 4 sample Events on Today (2 completed -> Rug, Plants, Mug, Laptop & Desk Lamp Glow ON!)
   const events = [
     {
       id: 'evt-1',
@@ -134,7 +134,7 @@ export function createSeedData(baseDate = new Date()) {
       energyLevel: 'light',
       category: '미팅',
       completed: true,
-      memo: '핵심 지표 리뷰 및 오늘 집중할 작업 2가지 확정',
+      memo: '핵심 지표 리뷰 및 오늘 집중할 작업 확정',
     },
     {
       id: 'evt-2',
@@ -162,27 +162,15 @@ export function createSeedData(baseDate = new Date()) {
     },
     {
       id: 'evt-4',
-      title: '가벼운 컴포넌트 스펙 & QA 싱크',
+      title: '가벼운 컴포넌트 스펙 & 하루 회고',
       date: todayKey,
-      startMinutes: 16 * 60 + 45, // 16:45
+      startMinutes: 17 * 60, // 17:00
       duration: 45,
       color: 'sage',
       energyLevel: 'light',
-      category: '미팅',
-      completed: false,
-      memo: '개발팀과 마이크로 인터랙션 이징 커브 공유',
-    },
-    {
-      id: 'evt-5',
-      title: '데일리 디자인 크리틱 & 회고',
-      date: todayKey,
-      startMinutes: 18 * 60, // 18:00
-      duration: 45,
-      color: 'lemon',
-      energyLevel: 'light',
       category: '회고',
       completed: false,
-      memo: '오늘 작업물 정리 및 타임 버디 성장 기록 확인',
+      memo: '개발팀과 마이크로 인터랙션 공유 후 오늘의 방 완성하기',
     },
   ];
 
