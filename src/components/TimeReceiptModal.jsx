@@ -49,8 +49,13 @@ function SawtoothEdge({ position = 'top' }) {
   );
 }
 
-export default function TimeReceiptModal({ events, ambientStats, onClose }) {
-  const todayKey = toDateKey(new Date());
+export default function TimeReceiptModal({
+  events,
+  ambientStats,
+  targetDate,
+  onClose,
+}) {
+  const todayKey = targetDate || toDateKey(new Date());
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [isSavingPng, setIsSavingPng] = useState(false);
@@ -184,13 +189,14 @@ export default function TimeReceiptModal({ events, ambientStats, onClose }) {
   }, [ambientStats]);
 
   const now = new Date();
-  const dateDisplay = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(
-    2,
-    '0'
-  )}.${String(now.getDate()).padStart(2, '0')}`;
-  const timeDisplay = `${String(now.getHours()).padStart(2, '0')}:${String(
-    now.getMinutes()
-  ).padStart(2, '0')}`;
+  const isTodayReceipt = todayKey === toDateKey(now);
+  const [ry, rm, rd] = todayKey.split('-');
+  const dateDisplay = `${ry}.${rm}.${rd}`;
+  const timeDisplay = isTodayReceipt
+    ? `${String(now.getHours()).padStart(2, '0')}:${String(
+        now.getMinutes()
+      ).padStart(2, '0')}`
+    : 'ARCHIVE';
   const activeQuote = POETIC_QUOTES[quoteIdx % POETIC_QUOTES.length];
 
   const handleCopyReceipt = async () => {

@@ -175,5 +175,130 @@ export function createSeedData(baseDate = new Date()) {
     },
   ];
 
+  // Generate 14 realistic archive days in current month (8 at 100%, 6 at ~50%)
+  // + 12 days in previous month so Monthly Cozy Apartment Archive looks rich right away!
+  const archiveTemplates = [
+    [
+      { title: '디자인 시스템 토큰 개편', duration: 90, color: 'peach', energyLevel: 'high', category: '디자인' },
+      { title: '프로덕트 위클리 싱크', duration: 30, color: 'blue', energyLevel: 'light', category: '미팅' },
+      { title: '사용자 인터뷰 녹취 분석', duration: 60, color: 'lavender', energyLevel: 'high', category: '리서치' },
+      { title: '산책 & 가벼운 회고 노트', duration: 20, color: 'sage', energyLevel: 'light', category: '휴식' },
+    ],
+    [
+      { title: '신규 대시보드 와이어프레임', duration: 120, color: 'peach', energyLevel: 'high', category: '디자인' },
+      { title: '데일리 스탠드업 체크인', duration: 15, color: 'blue', energyLevel: 'light', category: '미팅' },
+      { title: '마이크로 카피라이팅 다듬기', duration: 45, color: 'lemon', energyLevel: 'light', category: '기획' },
+    ],
+    [
+      { title: '결제 플로우 UX 리서치', duration: 90, color: 'lavender', energyLevel: 'high', category: '리서치' },
+      { title: '컴포넌트 스펙 QA 리뷰', duration: 45, color: 'sage', energyLevel: 'light', category: '개발' },
+      { title: '팀 커피챗 & 레퍼런스 공유', duration: 20, color: 'blue', energyLevel: 'light', category: '미팅' },
+      { title: '주간 회고 & 정리', duration: 30, color: 'lemon', energyLevel: 'light', category: '회고' },
+    ],
+    [
+      { title: '브랜드 에디토리얼 시안 작업', duration: 90, color: 'peach', energyLevel: 'high', category: '디자인' },
+      { title: '모바일 반응형 그리드 점검', duration: 60, color: 'blue', energyLevel: 'high', category: '디자인' },
+      { title: '슬랙 이슈 트리아지', duration: 15, color: 'sage', energyLevel: 'light', category: '정리' },
+    ],
+  ];
+
+  const addArchiveMonth = (year, month, dayOffsets, prefix) => {
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    dayOffsets.forEach(({ day, fullClear }, idx) => {
+      if (day < 1 || day > daysInMonth) return;
+      const dKey = toDateKey(new Date(year, month, day));
+      if (dKey === todayKey) return;
+      const tpl = archiveTemplates[idx % archiveTemplates.length];
+      const halfCount = Math.max(1, Math.floor(tpl.length / 2));
+
+      let cursor = 9 * 60 + 30;
+      tpl.forEach((item, j) => {
+        events.push({
+          id: `arch-${prefix}-${day}-${j}`,
+          title: item.title,
+          date: dKey,
+          startMinutes: cursor,
+          duration: item.duration,
+          color: item.color,
+          energyLevel: item.energyLevel,
+          category: item.category,
+          completed: fullClear ? true : j < halfCount,
+          memo: '',
+        });
+        cursor += item.duration + 30;
+      });
+    });
+  };
+
+  // Pick 14 days in current month (8 full 100%, 6 partial 50%) outside this week if today is start of month
+  const curYear = today.getFullYear();
+  const curMonth = today.getMonth();
+  const curDay = today.getDate();
+
+  const candidatePastDays = [];
+  for (let d = 1; d < curDay; d++) candidatePastDays.push(d);
+
+  // If current month is early (e.g. Dec 1), showcase days from day 7..29 so today's week stays clean while the apartment glows!
+  const currentMonthSchedule =
+    candidatePastDays.length >= 14
+      ? [
+          { day: Math.max(1, curDay - 1), fullClear: true },
+          { day: Math.max(1, curDay - 2), fullClear: false },
+          { day: Math.max(1, curDay - 3), fullClear: true },
+          { day: Math.max(1, curDay - 4), fullClear: true },
+          { day: Math.max(1, curDay - 5), fullClear: false },
+          { day: Math.max(1, curDay - 6), fullClear: true },
+          { day: Math.max(1, curDay - 8), fullClear: false },
+          { day: Math.max(1, curDay - 9), fullClear: true },
+          { day: Math.max(1, curDay - 10), fullClear: true },
+          { day: Math.max(1, curDay - 11), fullClear: false },
+          { day: Math.max(1, curDay - 12), fullClear: true },
+          { day: Math.max(1, curDay - 13), fullClear: false },
+          { day: Math.max(1, curDay - 15), fullClear: true },
+          { day: Math.max(1, curDay - 16), fullClear: false },
+        ]
+      : [
+          { day: 8, fullClear: true },
+          { day: 9, fullClear: true },
+          { day: 10, fullClear: false },
+          { day: 11, fullClear: true },
+          { day: 13, fullClear: false },
+          { day: 14, fullClear: true },
+          { day: 16, fullClear: true },
+          { day: 17, fullClear: false },
+          { day: 19, fullClear: true },
+          { day: 21, fullClear: false },
+          { day: 22, fullClear: true },
+          { day: 24, fullClear: false },
+          { day: 26, fullClear: true },
+          { day: 28, fullClear: false },
+        ];
+
+  addArchiveMonth(curYear, curMonth, currentMonthSchedule, 'cur');
+
+  // Also seed previous month so navigating to "<" shows an active cozy apartment
+  const prevMonthDate = new Date(curYear, curMonth - 1, 1);
+  addArchiveMonth(
+    prevMonthDate.getFullYear(),
+    prevMonthDate.getMonth(),
+    [
+      { day: 3, fullClear: true },
+      { day: 5, fullClear: false },
+      { day: 7, fullClear: true },
+      { day: 9, fullClear: true },
+      { day: 11, fullClear: false },
+      { day: 13, fullClear: true },
+      { day: 15, fullClear: false },
+      { day: 18, fullClear: true },
+      { day: 20, fullClear: true },
+      { day: 22, fullClear: false },
+      { day: 24, fullClear: true },
+      { day: 26, fullClear: false },
+      { day: 27, fullClear: true },
+      { day: 29, fullClear: false },
+    ],
+    'prev'
+  );
+
   return { todos, events };
 }

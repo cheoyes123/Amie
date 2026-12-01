@@ -3,6 +3,7 @@ import TodoSidebar from './components/TodoSidebar';
 import CalendarGrid from './components/CalendarGrid';
 import FocusPanel from './components/FocusPanel';
 import TimeReceiptModal from './components/TimeReceiptModal';
+import MonthlyApartmentView from './components/MonthlyApartmentView';
 import {
   createSeedData,
   formatMinutesToTime,
@@ -11,7 +12,7 @@ import {
 } from './utils/dateUtils';
 import { END_HOUR, PASTEL_COLORS } from './constants/theme';
 
-const STORAGE_KEY = 'amie_flow_state_v5';
+const STORAGE_KEY = 'amie_flow_state_v6';
 
 function loadInitialState() {
   try {
@@ -47,7 +48,8 @@ export default function App() {
   );
   const [draggingTodo, setDraggingTodo] = useState(null);
   const [nudgedEventId, setNudgedEventId] = useState(null);
-  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('week'); // 'day' | 'week' | 'month'
+  const [receiptDate, setReceiptDate] = useState(null);
   const [toast, setToast] = useState(null);
   const [undoSnapshot, setUndoSnapshot] = useState(null);
   const [ambientStats, setAmbientStats] = useState(() => {
@@ -342,48 +344,63 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#FAFAFA] text-[#171717] flex">
-      {/* Left Sidebar: Inbox / To-do */}
-      <TodoSidebar
-        todos={todos}
-        onAddTodo={handleAddTodo}
-        onToggleTodo={handleToggleTodo}
-        onDeleteTodo={handleDeleteTodo}
-        onDragStartTodo={setDraggingTodo}
-        onDragEndTodo={() => setDraggingTodo(null)}
-      />
+      {viewMode === 'month' ? (
+        <MonthlyApartmentView
+          events={events}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          onOpenReceiptForDate={(dateKey) => setReceiptDate(dateKey)}
+          onResetDemo={handleResetDemo}
+        />
+      ) : (
+        <>
+          {/* Left Sidebar: Inbox / To-do */}
+          <TodoSidebar
+            todos={todos}
+            onAddTodo={handleAddTodo}
+            onToggleTodo={handleToggleTodo}
+            onDeleteTodo={handleDeleteTodo}
+            onDragStartTodo={setDraggingTodo}
+            onDragEndTodo={() => setDraggingTodo(null)}
+          />
 
-      {/* Center Main: Energy-Flow Calendar & NLP Command Bar */}
-      <CalendarGrid
-        events={events}
-        draggingTodo={draggingTodo}
-        selectedEventId={selectedEventId}
-        nudgedEventId={nudgedEventId}
-        onDismissNudge={() => setNudgedEventId(null)}
-        onSelectEventForFocus={setSelectedEventId}
-        onDropTodoAsEvent={handleDropTodoAsEvent}
-        onUpdateEvent={handleUpdateEvent}
-        onDeleteEvent={handleDeleteEvent}
-        onQuickCreateEvent={handleQuickCreateEvent}
-        onCreateFromNLP={handleCreateFromNLP}
-        onRippleShift={handleRippleShift}
-        onResetDemo={handleResetDemo}
-      />
+          {/* Center Main: Energy-Flow Calendar & NLP Command Bar */}
+          <CalendarGrid
+            events={events}
+            viewMode={viewMode}
+            onChangeViewMode={setViewMode}
+            draggingTodo={draggingTodo}
+            selectedEventId={selectedEventId}
+            nudgedEventId={nudgedEventId}
+            onDismissNudge={() => setNudgedEventId(null)}
+            onSelectEventForFocus={setSelectedEventId}
+            onDropTodoAsEvent={handleDropTodoAsEvent}
+            onUpdateEvent={handleUpdateEvent}
+            onDeleteEvent={handleDeleteEvent}
+            onQuickCreateEvent={handleQuickCreateEvent}
+            onCreateFromNLP={handleCreateFromNLP}
+            onRippleShift={handleRippleShift}
+            onResetDemo={handleResetDemo}
+          />
 
-      {/* Right Mini Panel: Focus Pomodoro, Ambient Sound, Time Receipt CTA */}
-      <FocusPanel
-        events={events}
-        selectedEvent={selectedEvent}
-        onSelectEvent={setSelectedEventId}
-        onOpenReceipt={() => setIsReceiptOpen(true)}
-        onTrackTick={handleTrackTick}
-      />
+          {/* Right Mini Panel: Lo-fi Room, Focus Pomodoro, Ambient Sound, Time Receipt CTA */}
+          <FocusPanel
+            events={events}
+            selectedEvent={selectedEvent}
+            onSelectEvent={setSelectedEventId}
+            onOpenReceipt={() => setReceiptDate(toDateKey(new Date()))}
+            onTrackTick={handleTrackTick}
+          />
+        </>
+      )}
 
-      {/* Feature 4: Daily Time Receipt Modal */}
-      {isReceiptOpen && (
+      {/* Daily Time Receipt Modal (Supports both Today & Historical Archive Dates!) */}
+      {receiptDate && (
         <TimeReceiptModal
           events={events}
           ambientStats={ambientStats}
-          onClose={() => setIsReceiptOpen(false)}
+          targetDate={receiptDate}
+          onClose={() => setReceiptDate(null)}
         />
       )}
 

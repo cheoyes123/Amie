@@ -272,16 +272,21 @@ export default function FocusPanel({
             />
           </div>
 
-          {events.length > 0 && (
+          {todayEvents.length > 0 && (
             <select
               value={selectedEvent?.id || ''}
               onChange={(e) => onSelectEvent(e.target.value)}
               className="mt-2 w-full rounded-lg border border-[#EAEAEA] bg-white px-2 py-1 text-[11px] text-[#52525B] focus:outline-none cursor-pointer"
             >
               <option value="" disabled>
-                연동할 일정 선택...
+                오늘의 일정 선택...
               </option>
-              {[...events]
+              {[
+                ...todayEvents,
+                ...(selectedEvent && selectedEvent.date !== todayKey
+                  ? [selectedEvent]
+                  : []),
+              ]
                 .sort(
                   (a, b) =>
                     a.date.localeCompare(b.date) ||

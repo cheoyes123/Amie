@@ -88,6 +88,8 @@ function layoutDayEvents(dayEvents) {
 
 export default function CalendarGrid({
   events,
+  viewMode,
+  onChangeViewMode,
   draggingTodo,
   selectedEventId,
   nudgedEventId,
@@ -101,7 +103,6 @@ export default function CalendarGrid({
   onRippleShift,
   onResetDemo,
 }) {
-  const [viewMode, setViewMode] = useState('week');
   const [anchorDate, setAnchorDate] = useState(() => new Date());
   const [now, setNow] = useState(() => new Date());
   const [dropPreview, setDropPreview] = useState(null);
@@ -373,11 +374,22 @@ export default function CalendarGrid({
             새 일정
           </button>
 
-          {/* View Mode Segmented Control */}
+          {/* View Mode Segmented Control: 일간 | 주간 | 월간 아카이브 */}
           <div className="p-0.5 rounded-lg bg-[#F4F4F5] border border-[#EAEAEA] flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => setViewMode('week')}
+              onClick={() => onChangeViewMode('day')}
+              className={`h-7 px-2.5 rounded-md text-[12px] font-medium spring-transition cursor-pointer ${
+                viewMode === 'day'
+                  ? 'bg-white text-[#171717] shadow-xs'
+                  : 'text-[#71717A] hover:text-[#171717]'
+              }`}
+            >
+              일간
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeViewMode('week')}
               className={`h-7 px-2.5 rounded-md text-[12px] font-medium spring-transition cursor-pointer ${
                 viewMode === 'week'
                   ? 'bg-white text-[#171717] shadow-xs'
@@ -388,14 +400,14 @@ export default function CalendarGrid({
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('day')}
+              onClick={() => onChangeViewMode('month')}
               className={`h-7 px-2.5 rounded-md text-[12px] font-medium spring-transition cursor-pointer ${
-                viewMode === 'day'
+                viewMode === 'month'
                   ? 'bg-white text-[#171717] shadow-xs'
                   : 'text-[#71717A] hover:text-[#171717]'
               }`}
             >
-              일간
+              월간 아카이브
             </button>
           </div>
 
