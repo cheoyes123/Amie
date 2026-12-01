@@ -407,7 +407,7 @@ export default function CalendarGrid({
                   : 'text-[#71717A] hover:text-[#171717]'
               }`}
             >
-              월간 아카이브
+              월간
             </button>
           </div>
 

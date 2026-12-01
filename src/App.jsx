@@ -3,7 +3,7 @@ import TodoSidebar from './components/TodoSidebar';
 import CalendarGrid from './components/CalendarGrid';
 import FocusPanel from './components/FocusPanel';
 import TimeReceiptModal from './components/TimeReceiptModal';
-import MonthlyApartmentView from './components/MonthlyApartmentView';
+import MonthlyTerrariumView from './components/MonthlyTerrariumView';
 import {
   createSeedData,
   formatMinutesToTime,
@@ -12,7 +12,7 @@ import {
 } from './utils/dateUtils';
 import { END_HOUR, PASTEL_COLORS } from './constants/theme';
 
-const STORAGE_KEY = 'amie_flow_state_v6';
+const STORAGE_KEY = 'amie_flow_state_v7';
 
 function loadInitialState() {
   try {
@@ -345,7 +345,7 @@ export default function App() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#FAFAFA] text-[#171717] flex">
       {viewMode === 'month' ? (
-        <MonthlyApartmentView
+        <MonthlyTerrariumView
           events={events}
           viewMode={viewMode}
           onChangeViewMode={setViewMode}

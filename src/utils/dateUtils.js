@@ -230,7 +230,7 @@ export function createSeedData(baseDate = new Date()) {
     });
   };
 
-  // Pick 14 days in current month (8 full 100%, 6 partial 50%) outside this week if today is start of month
+  // Pick 14 days with 4-day & 5-day consecutive 100% streak constellations + partial days
   const curYear = today.getFullYear();
   const curMonth = today.getMonth();
   const curDay = today.getDate();
@@ -238,64 +238,71 @@ export function createSeedData(baseDate = new Date()) {
   const candidatePastDays = [];
   for (let d = 1; d < curDay; d++) candidatePastDays.push(d);
 
-  // If current month is early (e.g. Dec 1), showcase days from day 7..29 so today's week stays clean while the apartment glows!
+  // If >= 16 past days exist, place a 5-day streak ending yesterday + 4-day streak earlier + 5 partial days
   const currentMonthSchedule =
-    candidatePastDays.length >= 14
+    candidatePastDays.length >= 16
       ? [
-          { day: Math.max(1, curDay - 1), fullClear: true },
-          { day: Math.max(1, curDay - 2), fullClear: false },
-          { day: Math.max(1, curDay - 3), fullClear: true },
-          { day: Math.max(1, curDay - 4), fullClear: true },
-          { day: Math.max(1, curDay - 5), fullClear: false },
-          { day: Math.max(1, curDay - 6), fullClear: true },
-          { day: Math.max(1, curDay - 8), fullClear: false },
-          { day: Math.max(1, curDay - 9), fullClear: true },
-          { day: Math.max(1, curDay - 10), fullClear: true },
-          { day: Math.max(1, curDay - 11), fullClear: false },
-          { day: Math.max(1, curDay - 12), fullClear: true },
-          { day: Math.max(1, curDay - 13), fullClear: false },
-          { day: Math.max(1, curDay - 15), fullClear: true },
-          { day: Math.max(1, curDay - 16), fullClear: false },
+          { day: curDay - 1, fullClear: true },
+          { day: curDay - 2, fullClear: true },
+          { day: curDay - 3, fullClear: true },
+          { day: curDay - 4, fullClear: true },
+          { day: curDay - 5, fullClear: true }, // 5-day streak!
+          { day: curDay - 7, fullClear: false },
+          { day: curDay - 9, fullClear: true },
+          { day: curDay - 10, fullClear: true },
+          { day: curDay - 11, fullClear: true },
+          { day: curDay - 12, fullClear: true }, // 4-day streak!
+          { day: curDay - 13, fullClear: false },
+          { day: curDay - 14, fullClear: false },
+          { day: curDay - 15, fullClear: false },
+          { day: curDay - 16, fullClear: false },
         ]
       : [
+          // Early-month fallback (e.g. Dec 1): 4-day streak (8..11) + 5-day streak (16..20) + 5 partial days
           { day: 8, fullClear: true },
           { day: 9, fullClear: true },
-          { day: 10, fullClear: false },
-          { day: 11, fullClear: true },
+          { day: 10, fullClear: true },
+          { day: 11, fullClear: true }, // 4-day streak!
           { day: 13, fullClear: false },
-          { day: 14, fullClear: true },
+          { day: 14, fullClear: false },
           { day: 16, fullClear: true },
-          { day: 17, fullClear: false },
+          { day: 17, fullClear: true },
+          { day: 18, fullClear: true },
           { day: 19, fullClear: true },
-          { day: 21, fullClear: false },
-          { day: 22, fullClear: true },
-          { day: 24, fullClear: false },
-          { day: 26, fullClear: true },
-          { day: 28, fullClear: false },
+          { day: 20, fullClear: true }, // 5-day streak!
+          { day: 23, fullClear: false },
+          { day: 25, fullClear: false },
+          { day: 27, fullClear: false },
         ];
 
   addArchiveMonth(curYear, curMonth, currentMonthSchedule, 'cur');
 
-  // Also seed previous month so navigating to "<" shows an active cozy apartment
+  // Seed previous month including Nov 27..30 4-day streak ending on yesterday (when Today is 1st!)
   const prevMonthDate = new Date(curYear, curMonth - 1, 1);
+  const prevDaysInMonth = new Date(
+    prevMonthDate.getFullYear(),
+    prevMonthDate.getMonth() + 1,
+    0
+  ).getDate();
+
   addArchiveMonth(
     prevMonthDate.getFullYear(),
     prevMonthDate.getMonth(),
     [
       { day: 3, fullClear: true },
-      { day: 5, fullClear: false },
-      { day: 7, fullClear: true },
-      { day: 9, fullClear: true },
-      { day: 11, fullClear: false },
-      { day: 13, fullClear: true },
-      { day: 15, fullClear: false },
-      { day: 18, fullClear: true },
-      { day: 20, fullClear: true },
-      { day: 22, fullClear: false },
-      { day: 24, fullClear: true },
-      { day: 26, fullClear: false },
-      { day: 27, fullClear: true },
-      { day: 29, fullClear: false },
+      { day: 4, fullClear: true },
+      { day: 5, fullClear: true },
+      { day: 6, fullClear: true },
+      { day: 7, fullClear: true }, // 5-day streak
+      { day: 10, fullClear: false },
+      { day: 12, fullClear: false },
+      { day: 15, fullClear: true },
+      { day: 16, fullClear: true },
+      { day: 19, fullClear: false },
+      { day: prevDaysInMonth - 3, fullClear: true },
+      { day: prevDaysInMonth - 2, fullClear: true },
+      { day: prevDaysInMonth - 1, fullClear: true },
+      { day: prevDaysInMonth, fullClear: true }, // 4-day streak ending on last day of prev month
     ],
     'prev'
   );
