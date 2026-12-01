@@ -76,7 +76,8 @@ export function parseNaturalCommand(rawInput, baseDate = new Date()) {
     // Only match standalone N분 if it's NOT preceded by N시 (e.g. "3시 30분" is start time)
     const minOnlyMatch = working.match(/(?<!시\s*)(\d+)\s*분/);
     if (minOnlyMatch) {
-      duration = Math.max(15, snapMinutes(parseInt(minOnlyMatch[1], 10)));
+      const parsedMin = parseInt(minOnlyMatch[1], 10);
+      duration = Math.max(5, Math.round(parsedMin / 5) * 5);
       working = working.replace(minOnlyMatch[0], ' ');
       durationMatched = true;
     } else {
@@ -85,7 +86,7 @@ export function parseNaturalCommand(rawInput, baseDate = new Date()) {
         const val = parseFloat(enMatch[1]);
         const unit = enMatch[2].toLowerCase();
         duration = unit.startsWith('h') ? Math.round(val * 60) : Math.round(val);
-        duration = Math.max(15, snapMinutes(duration));
+        duration = Math.max(5, Math.round(duration / 5) * 5);
         working = working.replace(enMatch[0], ' ');
         durationMatched = true;
       }
@@ -141,11 +142,16 @@ export function parseNaturalCommand(rawInput, baseDate = new Date()) {
 
   // Infer energy level
   let energyLevel = 'light';
-  if (HIGH_ENERGY_CATEGORIES.has(category) || duration >= 60) {
+  if (HIGH_ENERGY_CATEGORIES.has(category) || (durationMatched && duration >= 60)) {
     energyLevel = 'high';
   }
-  if (/휴식|산책|미팅|회의|점심|커피/.test(title)) {
+  if (/휴식|산책|미팅|회의|점심|커피|체크|회신/.test(title)) {
     energyLevel = 'light';
+  }
+
+  // If no duration specified and inferred light task, default to 15m micro-block
+  if (!durationMatched && energyLevel === 'light') {
+    duration = 15;
   }
 
   return {

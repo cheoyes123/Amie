@@ -49,6 +49,7 @@ export function formatMinutesToTime(totalMinutes) {
 }
 
 export function formatDurationLabel(minutes) {
+  if (minutes === null || minutes === undefined) return '시간 미지정';
   if (minutes < 60) return `${minutes}분`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -82,7 +83,7 @@ export function createSeedData(baseDate = new Date()) {
       ? toDateKey(yesterday)
       : toDateKey(tomorrow);
 
-  // 4 sample To-dos with energy levels & categories
+  // 4 sample To-dos with energy levels & micro-durations for light tasks
   const todos = [
     {
       id: 'todo-1',
@@ -95,8 +96,8 @@ export function createSeedData(baseDate = new Date()) {
     },
     {
       id: 'todo-2',
-      title: '디자인 시스템 컬러 토큰 문서 정리',
-      duration: 45,
+      title: '디자인 시스템 컬러 토큰 오타 체크',
+      duration: 15,
       color: 'sage',
       energyLevel: 'light',
       category: '정리',
@@ -114,7 +115,7 @@ export function createSeedData(baseDate = new Date()) {
     {
       id: 'todo-4',
       title: '주간 스프린트 슬랙 코멘트 회신',
-      duration: 30,
+      duration: null,
       color: 'blue',
       energyLevel: 'light',
       category: '미팅',
@@ -126,15 +127,15 @@ export function createSeedData(baseDate = new Date()) {
   const events = [
     {
       id: 'evt-1',
-      title: '모닝 프로덕트 싱크 & 우선순위 정렬',
+      title: '모닝 프로덕트 체크인',
       date: todayKey,
       startMinutes: 9 * 60 + 15, // 09:15
-      duration: 45,
+      duration: 15,
       color: 'blue',
       energyLevel: 'light',
       category: '미팅',
       completed: true,
-      memo: '핵심 지표 리뷰 및 오늘 집중할 작업 확정',
+      memo: '오늘 집중할 핵심 작업 가볍게 공유',
     },
     {
       id: 'evt-2',
@@ -162,15 +163,15 @@ export function createSeedData(baseDate = new Date()) {
     },
     {
       id: 'evt-4',
-      title: '가벼운 컴포넌트 스펙 & 하루 회고',
+      title: '가벼운 컴포넌트 QA & 하루 회고',
       date: todayKey,
       startMinutes: 17 * 60, // 17:00
-      duration: 45,
+      duration: 20,
       color: 'sage',
       energyLevel: 'light',
       category: '회고',
       completed: false,
-      memo: '개발팀과 마이크로 인터랙션 공유 후 오늘의 방 완성하기',
+      memo: '마이크로 인터랙션 확인 후 오늘의 방 완성하기',
     },
   ];
 

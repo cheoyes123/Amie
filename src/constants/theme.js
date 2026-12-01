@@ -136,12 +136,21 @@ export const CATEGORY_COLOR_MAP = {
   정리: 'lemon',
 };
 
-export const DURATION_OPTIONS = [
+export const HIGH_DURATION_OPTIONS = [
   { label: '30분', minutes: 30 },
-  { label: '45분', minutes: 45 },
   { label: '1시간', minutes: 60 },
+  { label: '1.5시간', minutes: 90 },
   { label: '2시간', minutes: 120 },
 ];
+
+export const LIGHT_DURATION_OPTIONS = [
+  { label: '할 일만', minutes: null },
+  { label: '10분', minutes: 10 },
+  { label: '15분', minutes: 15 },
+  { label: '20분', minutes: 20 },
+];
+
+export const DURATION_OPTIONS = HIGH_DURATION_OPTIONS;
 
 export const AMBIENT_TRACKS = [
   {

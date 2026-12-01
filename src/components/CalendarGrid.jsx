@@ -258,7 +258,7 @@ export default function CalendarGrid({
     const colEl = columnRefs.current[dateKey];
     if (!colEl) return;
 
-    const dur = draggingTodo?.duration || 30;
+    const dur = draggingTodo?.duration || 15;
     const startMinutes = computeMinutesFromPointer(e.clientY, colEl, dur);
     setDropPreview({
       dateKey,
@@ -281,10 +281,11 @@ export default function CalendarGrid({
       if (!raw) return;
       const payload = JSON.parse(raw);
       if (payload.type === 'todo' && payload.todo) {
+        const dropDuration = payload.todo.duration || 15;
         const startMinutes = computeMinutesFromPointer(
           e.clientY,
           colEl,
-          payload.todo.duration
+          dropDuration
         );
         onDropTodoAsEvent(payload.todo, dateKey, startMinutes);
       }
@@ -796,7 +797,7 @@ export default function CalendarGrid({
 
                             <div className="pl-1.5 pr-4 h-full flex flex-col justify-between pointer-events-none">
                               <div>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center justify-between gap-1.5">
                                   <p
                                     style={{ color: palette.text }}
                                     className={`text-[12px] font-semibold leading-tight truncate ${
@@ -805,6 +806,15 @@ export default function CalendarGrid({
                                   >
                                     {evt.title}
                                   </p>
+                                  {heightPx < 38 && (
+                                    <span
+                                      style={{ color: palette.subtext }}
+                                      className="tabular-nums text-[10px] font-medium shrink-0"
+                                    >
+                                      {formatMinutesToTime(evt.startMinutes)} ·{' '}
+                                      {formatDurationLabel(evt.duration)}
+                                    </span>
+                                  )}
                                 </div>
                                 {heightPx >= 38 && (
                                   <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">

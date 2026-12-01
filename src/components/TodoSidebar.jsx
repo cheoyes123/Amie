@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Check, GripVertical, Plus, Trash2, Sparkles, Clock } from 'lucide-react';
 import {
-  DURATION_OPTIONS,
   ENERGY_LEVELS,
+  HIGH_DURATION_OPTIONS,
+  LIGHT_DURATION_OPTIONS,
   PASTEL_COLORS,
 } from '../constants/theme';
 import { formatDurationLabel } from '../utils/dateUtils';
@@ -16,10 +17,22 @@ export default function TodoSidebar({
   onDragEndTodo,
 }) {
   const [title, setTitle] = useState('');
-  const [duration, setDuration] = useState(30);
-  const [color, setColor] = useState('blue');
   const [energyLevel, setEnergyLevel] = useState('high');
+  const [duration, setDuration] = useState(60);
+  const [color, setColor] = useState('blue');
   const [isComposerFocused, setIsComposerFocused] = useState(false);
+
+  const durationOptions =
+    energyLevel === 'light' ? LIGHT_DURATION_OPTIONS : HIGH_DURATION_OPTIONS;
+
+  const handleEnergySwitch = (nextLevel) => {
+    setEnergyLevel(nextLevel);
+    if (nextLevel === 'light') {
+      setDuration(null); // default to "할 일만" (no fixed duration)
+    } else {
+      setDuration(60); // default to 1시간 for deep focus
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -30,7 +43,7 @@ export default function TodoSidebar({
       duration,
       color,
       energyLevel,
-      category: energyLevel === 'high' ? '집중' : '업무',
+      category: energyLevel === 'high' ? '집중' : '가벼운 일',
     });
     setTitle('');
   };
@@ -51,7 +64,7 @@ export default function TodoSidebar({
                 Amie Flow
               </h1>
               <p className="text-[11px] text-[#8E8E93] mt-1 leading-none">
-                에너지 리듬 &amp; 타임블로킹
+                에너지 리듬 &amp; 로파이 룸
               </p>
             </div>
           </div>
@@ -91,7 +104,7 @@ export default function TodoSidebar({
                   <button
                     key={lv.id}
                     type="button"
-                    onClick={() => setEnergyLevel(lv.id)}
+                    onClick={() => handleEnergySwitch(lv.id)}
                     style={
                       active
                         ? {
@@ -112,18 +125,21 @@ export default function TodoSidebar({
                 );
               })}
             </div>
+            <span className="text-[10px] text-[#A1A1AA]">
+              {energyLevel === 'light' ? '미니 시간/일정만' : '집중 블록'}
+            </span>
           </div>
 
-          {/* Inline Duration + Color selector */}
-          <div className="px-3 pb-2.5 pt-1.5 flex items-center justify-between border-t border-[#F1F1F1]">
-            <div className="flex items-center gap-1">
+          {/* Dynamic Duration + Color selector */}
+          <div className="px-3 pb-2.5 pt-1.5 flex items-center justify-between border-t border-[#F1F1F1] gap-1.5">
+            <div className="flex items-center gap-1 shrink-0">
               {Object.values(PASTEL_COLORS).map((palette) => (
                 <button
                   key={palette.id}
                   type="button"
                   title={palette.label}
                   onClick={() => setColor(palette.id)}
-                  className={`w-4 h-4 rounded-full spring-transition flex items-center justify-center cursor-pointer ${
+                  className={`w-3.5 h-3.5 rounded-full spring-transition flex items-center justify-center cursor-pointer ${
                     color === palette.id
                       ? 'scale-110 ring-2 ring-offset-1 ring-[#171717]/20'
                       : 'opacity-65 hover:opacity-100'
@@ -133,13 +149,13 @@ export default function TodoSidebar({
               ))}
             </div>
 
-            <div className="flex items-center gap-1">
-              {DURATION_OPTIONS.slice(0, 4).map((opt) => (
+            <div className="flex items-center gap-0.5">
+              {durationOptions.map((opt) => (
                 <button
-                  key={opt.minutes}
+                  key={String(opt.minutes)}
                   type="button"
                   onClick={() => setDuration(opt.minutes)}
-                  className={`tabular-nums text-[10.5px] px-1.5 py-0.5 rounded-md spring-transition cursor-pointer ${
+                  className={`tabular-nums text-[10px] px-1.5 py-0.5 rounded-md spring-transition cursor-pointer whitespace-nowrap ${
                     duration === opt.minutes
                       ? 'bg-[#171717] text-white font-medium'
                       : 'text-[#71717A] hover:bg-[#EFEFEF]'
@@ -156,7 +172,7 @@ export default function TodoSidebar({
       {/* Helper Banner */}
       <div className="px-5 py-2.5 bg-[#FAFAFA] border-b border-[#F2F2F2] flex items-center justify-between">
         <span className="text-[11px] text-[#71717A]">
-          에너지 흐름에 맞춰 드래그로 배치하세요
+          드래그하면 캘린더 타임블록으로 배치돼요
         </span>
         <Clock className="w-3 h-3 text-[#A1A1AA]" />
       </div>
@@ -180,6 +196,8 @@ export default function TodoSidebar({
             const palette = PASTEL_COLORS[todo.color] || PASTEL_COLORS.blue;
             const energy =
               ENERGY_LEVELS[todo.energyLevel] || ENERGY_LEVELS.light;
+            const hasDuration =
+              todo.duration !== null && todo.duration !== undefined;
 
             return (
               <div
@@ -246,7 +264,7 @@ export default function TodoSidebar({
                           className="w-1.5 h-1.5 rounded-full shrink-0"
                           style={{ backgroundColor: palette.dot }}
                         />
-                        {formatDurationLabel(todo.duration)}
+                        {hasDuration ? formatDurationLabel(todo.duration) : '할 일만'}
                       </span>
 
                       <span className="text-[10.5px] text-[#A1A1AA] opacity-0 group-hover:opacity-100 spring-transition ml-auto flex items-center gap-0.5">

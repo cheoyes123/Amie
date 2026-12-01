@@ -11,7 +11,7 @@ import {
 } from './utils/dateUtils';
 import { END_HOUR, PASTEL_COLORS } from './constants/theme';
 
-const STORAGE_KEY = 'amie_flow_state_v4';
+const STORAGE_KEY = 'amie_flow_state_v5';
 
 function loadInitialState() {
   try {
@@ -136,7 +136,7 @@ export default function App() {
       const newTodo = {
         id: `todo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title,
-        duration,
+        duration: duration === undefined ? null : duration,
         color,
         energyLevel: energyLevel || 'high',
         category: category || '집중',
@@ -164,7 +164,7 @@ export default function App() {
         title: todo.title,
         date: dateKey,
         startMinutes,
-        duration: todo.duration || 30,
+        duration: todo.duration || 15,
         color: todo.color || 'blue',
         energyLevel: todo.energyLevel || 'light',
         category: todo.category || '일반',
